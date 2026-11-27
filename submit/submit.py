@@ -46,7 +46,13 @@ def get_sensor_value_w1(path):
     return None
 
 
-def get_sensor_value_external(external):
+def get_sensor_value_external(external, ignore_errors):
+    if ignore_errors:
+        try:
+            return subprocess.Popen(external, shell=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.read().decode('UTF-8').strip()
+        except Exception:
+            return ''
+
     return subprocess.Popen(external, shell=True, stdout=subprocess.PIPE).stdout.read().decode('UTF-8').strip()
 
 
@@ -60,7 +66,8 @@ def get_sensor_value(sensor):
     if 'path' in sensor:
         return split_values(get_sensor_value_w1(sensor['path']))
     if 'external' in sensor:
-        return split_values(get_sensor_value_external(sensor['external']))
+        ignore_errors = 'errors' in sensor and sensor['errors'] == 'ignore'
+        return split_values(get_sensor_value_external(sensor['external'], ignore_errors))
     return None
 
 
